@@ -1,11 +1,12 @@
-import React from "react";
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FaSearch } from 'react-icons/fa';
+import { useLanguage } from '../contexts/LanguageContext';
 
 function SearchBar() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [keyword, setKeyword] = useState(searchParams.get('search') || '');
+    const { t } = useLanguage();
 
     function onKeywordChange(event) {
         const newKeyword = event.target.value;
@@ -24,7 +25,7 @@ function SearchBar() {
             <FaSearch className="search-bar__icon" />
             <input
                 type="text"
-                placeholder="Cari catatan..."
+                placeholder={t.searchPlaceholder}
                 value={keyword}
                 onChange={onKeywordChange}
                 className="search-bar__input"

@@ -1,4 +1,6 @@
-export const formatDate = (dateString) => {
+import { useLanguage } from '../contexts/LanguageContext';
+
+export function formatDate(dateString) {
     const options = {
         year: 'numeric',
         month: 'long',
@@ -6,10 +8,11 @@ export const formatDate = (dateString) => {
         hour: '2-digit',
         minute: '2-digit'
     };
-    return new Date(dateString).toLocaleDateString('id-ID', options);
-};
 
-export const validateNote = ({ title, body }) => {
+    return new Date(dateString).toLocaleDateString('id-ID', options);
+}
+
+export function validateNote({ title, body }) {
     const errors = {};
 
     if (!title.trim()) {
@@ -21,4 +24,4 @@ export const validateNote = ({ title, body }) => {
     }
 
     return errors;
-};
+}

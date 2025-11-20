@@ -1,13 +1,14 @@
-import React from 'react';
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../contexts/LanguageContext';
+import { FaBold, FaItalic, FaParagraph, FaSave, FaTimes } from 'react-icons/fa';
 
-function NoteForm({ onSubmit, initialData = {} }) {
-    const [title, setTitle] = useState(initialData.title || '');
+function NoteForm({ onSubmit, loading, initialData = {} }) {
     const bodyRef = useRef(null);
     const navigate = useNavigate();
+    const { t } = useLanguage();
 
-    useEffect(function () {
+    useEffect(() => {
         if (initialData.body && bodyRef.current) {
             bodyRef.current.innerHTML = initialData.body.replace(/\n/g, '<br/>');
         }
@@ -16,7 +17,13 @@ function NoteForm({ onSubmit, initialData = {} }) {
     function handleSubmit(e) {
         e.preventDefault();
 
+        const title = e.target.title.value;
         const body = bodyRef.current?.innerText || '';
+
+        if (!title.trim() || !body.trim()) {
+            alert('Title and body cannot be empty');
+            return;
+        }
 
         onSubmit({
             title: title.trim(),
@@ -40,7 +47,7 @@ function NoteForm({ onSubmit, initialData = {} }) {
     }
 
     function handleCancel() {
-        navigate('/');
+        navigate(-1); // Kembali ke halaman sebelumnya
     }
 
     return (
@@ -48,31 +55,50 @@ function NoteForm({ onSubmit, initialData = {} }) {
             <div className="form-group">
                 <input
                     type="text"
-                    placeholder="Judul catatan..."
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    name="title"
+                    placeholder={t.titlePlaceholder}
+                    defaultValue={initialData.title || ''}
                     className="form-input title-input"
                     required
+                    disabled={loading}
                 />
             </div>
 
             <div className="form-group">
                 <div className="rich-text-toolbar">
-                    <button type="button" onClick={handleBold} className="toolbar-btn">
-                        <strong>B</strong>
+                    <button
+                        type="button"
+                        onClick={handleBold}
+                        className="toolbar-btn"
+                        title="Bold"
+                        disabled={loading}
+                    >
+                        <FaBold />
                     </button>
-                    <button type="button" onClick={handleItalic} className="toolbar-btn">
-                        <em>I</em>
+                    <button
+                        type="button"
+                        onClick={handleItalic}
+                        className="toolbar-btn"
+                        title="Italic"
+                        disabled={loading}
+                    >
+                        <FaItalic />
                     </button>
-                    <button type="button" onClick={handleNewLine} className="toolbar-btn">
-                        ↵
+                    <button
+                        type="button"
+                        onClick={handleNewLine}
+                        className="toolbar-btn"
+                        title="New Line"
+                        disabled={loading}
+                    >
+                        <FaParagraph />
                     </button>
                 </div>
                 <div
                     ref={bodyRef}
-                    contentEditable
+                    contentEditable={!loading}
                     className="content-editable"
-                    placeholder="Tulis isi catatan di sini..."
+                    placeholder={t.bodyPlaceholder}
                     style={{
                         minHeight: '200px',
                         border: '1px solid #ddd',
@@ -84,15 +110,22 @@ function NoteForm({ onSubmit, initialData = {} }) {
             </div>
 
             <div className="form-actions">
-                <button type="submit" className="btn btn-primary">
-                    Simpan
+                <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={loading}
+                >
+                    <FaSave className="btn-icon" />
+                    {loading ? t.loading : t.save}
                 </button>
                 <button
                     type="button"
                     onClick={handleCancel}
                     className="btn btn-secondary"
+                    disabled={loading}
                 >
-                    Batal
+                    <FaTimes className="btn-icon" />
+                    {t.cancel}
                 </button>
             </div>
         </form>

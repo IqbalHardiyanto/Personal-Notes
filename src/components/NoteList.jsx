@@ -1,11 +1,13 @@
-import React from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 import NoteItem from './NoteItem.jsx';
 
 function NoteList({ notes, onDelete, onArchive, onUnarchive }) {
+    const { t } = useLanguage();
+
     if (notes.length === 0) {
         return (
             <div className="notes-list-empty">
-                <p>Tidak ada catatan</p>
+                <p>{t.noNotes}</p>
             </div>
         );
     }

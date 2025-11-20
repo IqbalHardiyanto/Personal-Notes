@@ -1,42 +1,62 @@
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getNote, deleteNote, archiveNote, unarchiveNote } from '../utils/local-data.js';
-import DeleteButton from '../components/DeleteButton.jsx';
-import ArchiveButton from '../components/ArchiveButton.jsx';
-import { formatDate } from '../utils/validation.js';
+import { useState, useEffect } from 'react';
+import { getNote, deleteNote, archiveNote, unarchiveNote } from '../utils/network-data';
+import { useLanguage } from '../contexts/LanguageContext';
+import DeleteButton from '../components/DeleteButton';
+import ArchiveButton from '../components/ArchiveButton';
+import { formatDate } from '../utils/validation';
+import LoadingSpinner from '../components/Loading';
 
 function DetailPage() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const note = getNote(id);
+    const [note, setNote] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const { t } = useLanguage();
+
+    useEffect(() => {
+        async function fetchNote() {
+            const { error, data } = await getNote(id);
+            if (!error) {
+                setNote(data);
+            }
+            setLoading(false);
+        }
+
+        fetchNote();
+    }, [id]);
+
+    if (loading) {
+        return <LoadingSpinner />;
+    }
 
     if (!note) {
         return (
             <div className="detail-page">
                 <div className="not-found">
-                    <h2>Catatan tidak ditemukan</h2>
-                    <button onClick={function () { navigate('/'); }} className="btn btn-primary">
-                        Kembali ke Beranda
+                    <h2>{t.noteNotFound || 'Catatan tidak ditemukan'}</h2>
+                    <button onClick={() => navigate(-1)} className="btn btn-primary">
+                        {t.back}
                     </button>
                 </div>
             </div>
         );
     }
 
-    function handleDelete(id) {
-        deleteNote(id);
-        navigate('/');
-    }
+    const handleDelete = async (id) => {
+        await deleteNote(id);
+        navigate(-1); // Kembali ke halaman sebelumnya
+    };
 
-    function handleArchive(id) {
-        archiveNote(id);
-        navigate('/');
-    }
+    const handleArchive = async (id) => {
+        await archiveNote(id);
+        navigate(-1); // Kembali ke halaman sebelumnya
+    };
 
-    function handleUnarchive(id) {
-        unarchiveNote(id);
-        navigate('/');
-    }
+    const handleUnarchive = async (id) => {
+        await unarchiveNote(id);
+        navigate(-1); // Kembali ke halaman sebelumnya
+    };
 
     return (
         <div className="detail-page">
@@ -45,10 +65,10 @@ function DetailPage() {
                     <h1 className="note-detail__title">{note.title}</h1>
                     <div className="note-detail__meta">
                         <time className="note-detail__date">
-                            {formatDate(note.createdAt)}
+                            {t.createdAt}: {formatDate(note.createdAt)}
                         </time>
                         <span className={`note-detail__status ${note.archived ? 'archived' : 'active'}`}>
-                            {note.archived ? 'Diarsipkan' : 'Aktif'}
+                            {t.status}: {note.archived ? t.archived : t.active}
                         </span>
                     </div>
                 </header>
@@ -74,10 +94,10 @@ function DetailPage() {
                         />
                     )}
                     <button
-                        onClick={function () { navigate('/'); }}
+                        onClick={() => navigate(-1)} // Kembali ke halaman sebelumnya
                         className="btn btn-secondary"
                     >
-                        Kembali
+                        {t.back}
                     </button>
                 </div>
             </article>

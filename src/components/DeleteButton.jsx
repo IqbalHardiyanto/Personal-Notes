@@ -1,9 +1,12 @@
-import React from 'react';
 import { FaTrash } from 'react-icons/fa';
+import { useLanguage } from '../contexts/LanguageContext';
 
 function DeleteButton({ id, onDelete }) {
+    const { t } = useLanguage();
+
     function handleClick() {
-        if (window.confirm('Apakah Anda yakin ingin menghapus catatan ini?')) {
+        // Hanya satu konfirmasi di sini
+        if (window.confirm(t.deleteConfirmation)) {
             onDelete(id);
         }
     }
@@ -12,7 +15,7 @@ function DeleteButton({ id, onDelete }) {
         <button
             className="btn btn-danger btn-icon"
             onClick={handleClick}
-            title="Hapus catatan"
+            title={t.delete}
         >
             <FaTrash />
         </button>

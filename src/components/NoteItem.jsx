@@ -1,10 +1,11 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import DeleteButton from './DeleteButton.jsx';
-import ArchiveButton from './ArchiveButton.jsx';
-import { formatDate } from '../utils/validation.js';
+import DeleteButton from './DeleteButton';
+import ArchiveButton from './ArchiveButton';
+import { formatDate } from '../utils/validation';
+import { useLanguage } from '../contexts/LanguageContext';
 
 function NoteItem({ id, title, body, createdAt, archived, onDelete, onArchive, onUnarchive }) {
+    const { t } = useLanguage();
     const formattedDate = formatDate(createdAt);
     const truncatedBody = body.length > 100 ? `${body.substring(0, 100)}...` : body;
 
@@ -22,9 +23,17 @@ function NoteItem({ id, title, body, createdAt, archived, onDelete, onArchive, o
                 <div className="note-item__action">
                     <DeleteButton id={id} onDelete={onDelete} />
                     {archived ? (
-                        <ArchiveButton id={id} onUnarchive={onUnarchive} isArchived={true} />
+                        <ArchiveButton
+                            id={id}
+                            onUnarchive={onUnarchive}
+                            isArchived={true}
+                        />
                     ) : (
-                        <ArchiveButton id={id} onArchive={onArchive} isArchived={false} />
+                        <ArchiveButton
+                            id={id}
+                            onArchive={onArchive}
+                            isArchived={false}
+                        />
                     )}
                 </div>
             </div>

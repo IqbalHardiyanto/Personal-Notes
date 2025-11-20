@@ -1,41 +1,58 @@
-import React from 'react';
-import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getArchivedNotes, deleteNote, unarchiveNote } from '../utils/local-data.js';
-import NoteList from '../components/NoteList.jsx';
-import SearchBar from '../components/SearchBar.jsx';
+import { useLanguage } from '../contexts/LanguageContext';
+import useNotes from '../hooks/useNotes';
+import useNotification from '../hooks/useNotification';
+import NoteList from '../components/NoteList';
+import SearchBar from '../components/SearchBar';
+import LoadingSpinner from '../components/Loading';
+import Notification from '../components/Notification';
 
 function ArchivePage() {
-    const [notes, setNotes] = useState([]);
     const [searchParams] = useSearchParams();
     const searchKeyword = searchParams.get('search') || '';
+    const [notification, showNotification, hideNotification] = useNotification();
+    const { t } = useLanguage();
 
-    useEffect(function () {
-        const archivedNotes = getArchivedNotes();
-        setNotes(archivedNotes);
-    }, []);
+    const {
+        archivedNotes,
+        loading,
+        unarchiveNote,
+        deleteNote
+    } = useNotes();
 
-    const filteredNotes = notes.filter(function (note) {
-        return note.title.toLowerCase().includes(searchKeyword.toLowerCase());
-    });
+    const filteredNotes = archivedNotes.filter((note) =>
+        note.title.toLowerCase().includes(searchKeyword.toLowerCase())
+    );
 
-    function handleDelete(id) {
-        deleteNote(id);
-        setNotes(getArchivedNotes());
-    }
+    const handleDelete = async (id) => {
+        const result = await deleteNote(id);
+        if (result.success) {
+            showNotification(t.noteDeleted, 'success');
+        } else {
+            showNotification(t.deleteFailed, 'error');
+        }
+    };
 
-    function handleUnarchive(id) {
-        unarchiveNote(id);
-        setNotes(getArchivedNotes());
+    const handleUnarchive = async (id) => {
+        const result = await unarchiveNote(id);
+        if (result.success) {
+            showNotification(t.noteUnarchived, 'success');
+        } else {
+            showNotification(t.unarchiveFailed, 'error');
+        }
+    };
+
+    if (loading) {
+        return <LoadingSpinner />;
     }
 
     if (filteredNotes.length === 0 && !searchKeyword) {
         return (
             <div className="archive-page">
-                <h2>Arsip Catatan</h2>
+                <h2>{t.archivedNotes}</h2>
                 <SearchBar />
                 <div className="notes-list-empty">
-                    <p>Tidak Ada Arsip</p>
+                    <p>{t.emptyArchive}</p>
                 </div>
             </div>
         );
@@ -43,12 +60,16 @@ function ArchivePage() {
 
     return (
         <div className="archive-page">
-            <h2>Arsip Catatan</h2>
+            <h2>{t.archivedNotes}</h2>
             <SearchBar />
             <NoteList
                 notes={filteredNotes}
                 onDelete={handleDelete}
                 onUnarchive={handleUnarchive}
+            />
+            <Notification
+                notification={notification}
+                onClose={hideNotification}
             />
         </div>
     );
